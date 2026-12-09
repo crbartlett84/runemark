@@ -13,7 +13,7 @@ from runemark.media.probe import probe
 from runemark.tagdb import TagDB
 from runemark.tagsync import read_state, save_mp4, save_mp4_with_chapters
 
-WHISPARR_STYLE = """<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+MEDIA_MANAGER_STYLE = """<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <movie>
   <title>Beach Day</title>
   <plot>A day at the beach.
@@ -82,9 +82,9 @@ def test_studio_in_library_search_nfo_export_and_undo(tmp_path, media):
 
 # --- .nfo -----------------------------------------------------------------------------------------------------
 
-def test_parse_nfo_like_whisparr_writes_it(tmp_path):
+def test_parse_nfo_like_a_media_manager_writes_it(tmp_path):
     f = tmp_path / "Beach.nfo"
-    f.write_text(WHISPARR_STYLE, encoding="utf-8")
+    f.write_text(MEDIA_MANAGER_STYLE, encoding="utf-8")
     d = nfo.parse_nfo(f)
     assert (d.title, d.year, d.studio) == ("Beach Day", 2019, "Sunny Films")
     assert d.description == "A day at the beach.\n\nThen a swim."
@@ -103,11 +103,11 @@ def test_find_nfo_same_name_or_lone_movie_nfo(tmp_path):
     a.parent.mkdir()
     a.write_bytes(b"")
     assert nfo.find_nfo(a) is None
-    (a.parent / "movie.nfo").write_text(WHISPARR_STYLE, encoding="utf-8")
+    (a.parent / "movie.nfo").write_text(MEDIA_MANAGER_STYLE, encoding="utf-8")
     assert nfo.find_nfo(a).name == "movie.nfo"                     # the only video in its folder
     (a.parent / "Other.mp4").write_bytes(b"")
     assert nfo.find_nfo(a) is None                                 # movie.nfo could be either video's
-    (a.parent / "Beach.nfo").write_text(WHISPARR_STYLE, encoding="utf-8")
+    (a.parent / "Beach.nfo").write_text(MEDIA_MANAGER_STYLE, encoding="utf-8")
     assert nfo.find_nfo(a).name == "Beach.nfo"
 
 
@@ -120,7 +120,7 @@ def test_reading_nfo_files_fills_blanks_adds_people_and_undoes(tmp_path, media):
     shutil.copy2(media["mp4"], b)
     save_mp4(b, keywords=[], genre=[], meta=VideoMeta("My own title", None, "", 0))
     for v in (a, b):
-        v.with_suffix(".nfo").write_text(WHISPARR_STYLE, encoding="utf-8")
+        v.with_suffix(".nfo").write_text(MEDIA_MANAGER_STYLE, encoding="utf-8")
     db = TagDB(tmp_path / "t.db")
     try:
         plans = nfo.plan_nfo([str(a), str(b), str(media["mp4"])])
@@ -264,7 +264,7 @@ def test_editor_fills_from_nfo_once_and_chapter_keys_add_named_chapters(tmp_path
     app = QApplication.instance() or QApplication([])
     path = tmp_path / "Beach.mp4"
     shutil.copy2(media["mp4"], path)
-    path.with_suffix(".nfo").write_text(WHISPARR_STYLE, encoding="utf-8")
+    path.with_suffix(".nfo").write_text(MEDIA_MANAGER_STYLE, encoding="utf-8")
     db = TagDB(tmp_path / "t.db")
     settings = Settings(chapter_keys={"2": "Swimming"})
     monkeypatch.setattr(settings, "save", lambda: None)

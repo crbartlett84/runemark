@@ -55,7 +55,7 @@ def test_library_views_keep_other_folders_apart(tmp_path):
     from runemark.ui.library_window import LibraryWindow
     lib_a, lib_b, dl = tmp_path / "A", tmp_path / "B", tmp_path / "Downloads"
     recs = [_Rec(str(lib_a / "1.mp4")), _Rec(str(lib_b / "2.mp4")), _Rec(str(dl / "3.mp4"))]
-    st = _Settings([{"name": "Whisparr", "folders": [str(lib_a)], "skip": []},
+    st = _Settings([{"name": "Studio Library", "folders": [str(lib_a)], "skip": []},
                     {"name": "Mine", "folders": [str(lib_b)], "skip": []}])
 
     class W:  # just the view logic, without building the whole window
@@ -70,7 +70,7 @@ def test_library_views_keep_other_folders_apart(tmp_path):
     w = W()
     names = lambda: sorted(os.path.basename(r.path) for r in w._in_view(recs))  # noqa: E731
     assert names() == ["1.mp4", "2.mp4"]           # All libraries: no Downloads
-    st.library_shown = "Whisparr"
+    st.library_shown = "Studio Library"
     assert names() == ["1.mp4"]
     st.library_shown = "Mine"
     assert names() == ["2.mp4"]
